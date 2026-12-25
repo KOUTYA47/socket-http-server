@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Static File - HTTP/1.1 Server</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 2em auto; padding: 0 1em; }
+    h1 { color: #333; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; }
+    pre { background: #f4f4f4; padding: 1em; border-radius: 5px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Static File Serving</h1>
+  <p>This file is served from the filesystem by the custom HTTP/1.1 server.</p>
+  <p>The server reads this file from <code>static/index.html</code> and returns it with
+     the appropriate <code>Content-Type: text/html</code> header.</p>
+
+  <h2>How it works</h2>
+  <ol>
+    <li>Client sends <code>GET /static/index.html HTTP/1.1</code></li>
+    <li>Server parses the request line and headers</li>
+    <li>Router matches <code>/static/</code> prefix to the static file handler</li>
+    <li>Handler reads the file from disk</li>
+    <li>Content-Type is determined from the <code>.html</code> extension</li>
+    <li>Response is sent: status line + headers + body</li>
+  </ol>
+</body>
+</html>

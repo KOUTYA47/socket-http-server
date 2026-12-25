@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+      - name: Build
+        run: |
+          sudo apt-get install -y libssl-dev
+          make -C c
+          gcc -Wall -O2 -std=gnu11 -pthread -o bench/bench bench/bench.c c/sock.c
+          (cd go && go vet ./... && go build -o httpserver .)
+      - name: Check responses
+        run: |
+          mkdir -p /tmp/www/html && echo hello > /tmp/www/html/index.html && ln -s html /tmp/www/static
+          cd /tmp/www
+          $GITHUB_WORKSPACE/c/fork_server 11001 & $GITHUB_WORKSPACE/c/thread_server 11002 &
+          $GITHUB_WORKSPACE/c/select_server 11003 & $GITHUB_WORKSPACE/c/digest_server 11004 &
+          $GITHUB_WORKSPACE/go/httpserver 11005 &
+          sleep 1
+          for p in 11001 11002 11003; do
+            test "$(curl -s http://127.0.0.1:$p/index.html)" = hello
+            test "$(curl -s -o /dev/null -w '%{http_code}' --path-as-is http://127.0.0.1:$p/../etc/passwd)" = 404
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:11004/)" = 401
+          test "$(curl -s --digest -u admin:password http://127.0.0.1:11004/index.html)" = hello
+          test "$(curl -s http://127.0.0.1:11005/static/index.html)" = hello

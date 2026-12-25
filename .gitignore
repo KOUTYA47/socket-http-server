@@ -1,0 +1,7 @@
+c/fork_server
+c/thread_server
+c/select_server
+c/digest_server
+go/httpserver
+bench/bench
+*.o
